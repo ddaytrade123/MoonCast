@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>掷杯问事</title>
-<meta name="claude:search" content="模拟庙里掷筊（掷杯、筊杯占卜）的小游戏。默念问题后按住按钮蓄力再松手，两片月牙形筊杯翻滚落地，显示圣杯、笑杯或阴杯，并记录连续圣杯次数。">
-<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<title>擲杯問事</title>
+<meta name="claude:search" content="模擬廟裡擲筊（擲杯、筊杯占卜）的小遊戲。默唸問題後按住按鈕蓄力再鬆手，兩片月牙形筊杯翻滾落地，顯示聖杯、笑杯或陰杯，並記錄連續聖杯次數。">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e9d9b8;--floor:#c9a97a;--ink:#3a1710;--red:#b3261e;--gold:#8a5a0a}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d1026;--floor:#4a2230;--ink:#f6e6c4;--red:#d8392b;--gold:#f2bd4b}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#1d1026;--floor:#4a2230;--ink:#f6e6c4;--red:#d8392b;--gold:#f2bd4b}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Ma Shan Zheng","KaiTi","STKaiti",serif;text-align:center}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"LXGW WenKai TC","BiauKai","KaiTi","STKaiti",serif;text-align:center}
 main{max-width:480px;margin:auto;padding:16px;user-select:none;-webkit-user-select:none}
 h1{font-size:2.6rem;margin:4px 0;color:var(--gold);letter-spacing:.2em}
 p{margin:6px 0;font-size:1.15rem}
@@ -34,6 +34,12 @@ body.holding,body.holding *{cursor:grabbing!important}
 .pt{white-space:nowrap;font-weight:700;color:#fff;-webkit-text-stroke:5px #a8201a;paint-order:stroke fill}
 #hud{position:fixed;z-index:11;top:calc(env(safe-area-inset-top,0px) + 8px);left:0;right:0;display:none;pointer-events:none;font-size:4.5rem;color:#ffd23f;-webkit-text-stroke:8px #7a0f0a;paint-order:stroke fill}
 #hud.thump{animation:th .25s}
+#jack{position:fixed;inset:0;z-index:15;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(#d8321fee,#3a0505f5);cursor:pointer;animation:fade 8s forwards}
+#jack:before{content:'';position:absolute;width:250vmax;height:250vmax;background:repeating-conic-gradient(#ffd54a77 0 6deg,transparent 6deg 18deg);animation:turn 6s linear infinite}
+#jack h2{position:relative;margin:0;font-weight:400;font-size:min(24vw,9rem);line-height:1.2;color:#ffe37a;-webkit-text-stroke:10px #7a0f0a;paint-order:stroke fill;animation:slam .7s cubic-bezier(.2,2,.4,1) both,beat .5s .7s infinite alternate}
+#jack i{position:absolute;font-style:normal;font-size:4rem;animation:wob .3s infinite alternate}
+@keyframes slam{from{transform:scale(6) rotate(-25deg);opacity:0}}
+@keyframes beat{to{transform:scale(1.12)}}
 #dim{position:fixed;inset:0;z-index:7;pointer-events:none;background:#0009;opacity:0;transition:opacity .4s}
 #dim.on{opacity:1}
 .fx{position:fixed;inset:0;z-index:6;pointer-events:none;overflow:hidden;animation:fade 2.8s forwards}
@@ -67,14 +73,14 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 </head>
 <body>
 <main>
-<h1>掷杯问事</h1>
-<p>心中默念姓名与所求之事</p>
-<input id="q" placeholder="想问什么？（可不填）" maxlength="30">
+<h1>擲杯問事</h1>
+<p>心中默唸姓名與所求之事</p>
+<input id="q" placeholder="想問什麼？（可不填）" maxlength="30">
 <div id="stage">
 <div class="shadow"></div><div class="shadow b"></div>
 <div class="cup"></div><div class="cup b"></div>
 </div>
-<div id="result" aria-live="polite"><p>按住筊杯或按钮，移动祈祷，松手掷出</p></div>
+<div id="result" aria-live="polite"><p>按住筊杯或按鈕，移動祈禱，鬆手擲出</p></div>
 <button id="btn">按住祈求<i></i></button>
 <div id="log"></div>
 </main>
@@ -95,7 +101,7 @@ const bumps=[[.06,.16],[.78,.24],[.42,.05],[.1,.6],[.74,.66]].map(([fx,fy])=>{co
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function charge(){if(!start)return;const now=performance.now(),p=Math.min((now-start)/1500,1);bar.style.width=p*100+'%';
 const sp=ptr&&prevP?Math.hypot(ptr.x-prevP.x,ptr.y-prevP.y):0;prevP=ptr&&{...ptr};energy=clamp(energy-.06+Math.min(sp,60)*.0065,0,100);spin+=.05+energy*.005;frame++;
-hud.textContent=energy>=100?'灵力爆满！！':'灵力 '+Math.round(energy)+'%';
+hud.textContent=energy>=100?'靈力爆滿！！':'靈力 '+Math.round(energy)+'%';
 $('main').style.transform=energy>65?`translate(${(Math.random()-.5)*energy/14}px,${(Math.random()-.5)*energy/14}px)`:'';
 if(frame%Math.max(4,Math.round(22-energy/5))==0)clack(180+energy*9,.05+energy/700);
 body.forEach((c,i)=>{const ox=c.x,oy=c.y;if(ptr){const d=(i?1:-1)*c.w*.3;c.x+=(clamp(ptr.x-c.cx+d*Math.cos(spin),c.l,c.r)-c.x)*.4;c.y+=(clamp(ptr.y-c.cy+d*Math.sin(spin),c.t,c.b)-c.y)*.4}
@@ -112,7 +118,7 @@ function burst(){const{x,y}=mid(),e=energy;let t=0;$('main').style.transform='';
 (function ring(){g.clearRect(0,0,innerWidth,innerHeight);if(++t>30||e<10)return;for(let k=0;k<3;k++){g.strokeStyle=`rgba(${e>85?'255,190,40':'90,200,255'},${1-t/30})`;g.lineWidth=(30-t)*e/150;g.beginPath();g.arc(x,y,Math.max(0,t*e/4-k*40),0,7);g.stroke()}requestAnimationFrame(ring)})()}
 function press(e){if(busy||start)return;start=performance.now();ptr=e?{x:e.clientX,y:e.clientY}:null;document.body.classList.add('holding');
 body=cups.map((c,i)=>{c.style.transform='';const q=c.getBoundingClientRect(),w=q.width,h=q.height;return{w,h,cx:q.left+w/2,cy:q.top+h/2,l:-q.left,r:innerWidth-q.right,t:-q.top,b:innerHeight-q.bottom,x:0,y:0,vx:0,vy:0}});
-btn.firstChild.textContent='握紧了！移动祈祷，松手掷出';$('#result').innerHTML='<p>香烟袅袅，神明正在听……</p>';clack(500,.1);energy=frame=0;prevP=null;cv.width=innerWidth;cv.height=innerHeight;hud.classList.remove('final');hud.style.display='block';charge()}
+btn.firstChild.textContent='握緊了！移動祈禱，鬆手擲出';$('#result').innerHTML='<p>香煙裊裊，神明正在聽……</p>';clack(500,.1);energy=frame=0;prevP=null;cv.width=innerWidth;cv.height=innerHeight;hud.classList.remove('final');hud.style.display='block';charge()}
 function pop(x,y,t){const e=document.createElement('span');e.className='pt';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);setTimeout(()=>e.remove(),800)}
 let combo=0,lastHit=0,best=0;try{best=+localStorage.getItem('zb-best')||0}catch(e){}
 const hud=document.createElement('div');hud.id='hud';document.body.append(hud);
@@ -120,26 +126,37 @@ function spark(x,y,n,far){if(document.querySelectorAll('.spark').length>120)retu
 function hitScore(x,y,base,label){const now=performance.now();combo=now-lastHit<700?combo+1:1;lastHit=now;const m=Math.min(combo,10),n=Math.round(base*m*boost);score+=n;
 hud.textContent=score.toLocaleString();hud.classList.remove('thump');void hud.offsetWidth;hud.classList.add('thump');
 pop(clamp(x-40,4,innerWidth-170),y,(label||'')+'+'+n+(m>1?' ×'+m:''));spark(x,y,base>10?10:3,base>10?220:90);
-if(combo==5||combo==10||combo==20)pop(innerWidth/2-90,innerHeight*.4,combo+'连击！'+(combo<10?'好旺':combo<20?'旺到爆':'神明都惊了'))}
-function tally(){const n=($('#result b')||{}).textContent,m=n=='立杯！'?10:n=='圣杯'?3:1;score*=m;
+if(combo==5||combo==10||combo==20)pop(innerWidth/2-90,innerHeight*.4,combo+'連擊！'+(combo<10?'好旺':combo<20?'旺到爆':'神明都驚了'))}
+function tally(){const n=($('#result b')||{}).textContent,m=n=='立杯！'?10:n=='聖杯'?3:1;score*=m;
 const rec=score>best;if(rec){best=score;try{localStorage.setItem('zb-best',best)}catch(e){}}
 hud.textContent=(m>1?n+' ×'+m+'　':'功德 ')+score.toLocaleString();hud.classList.remove('thump');hud.classList.add('final');
-const rank=score>=20000?'功德无量':score>=8000?'福星高照':score>=2000?'小有福气':'再接再厉';
-$('#result').insertAdjacentHTML('beforeend',`<p>本次功德 ${score.toLocaleString()}　「${rank}」<br>${rec?'🎉 打破最高纪录！':'最高纪录 '+best.toLocaleString()}</p>`);
+const rank=score>=20000?'功德無量':score>=8000?'福星高照':score>=2000?'小有福氣':'再接再厲';
+$('#result').insertAdjacentHTML('beforeend',`<p>本次功德 ${score.toLocaleString()}　「${rank}」<br>${rec?'🎉 打破最高紀錄！':'最高紀錄 '+best.toLocaleString()}</p>`);
 if(rec||m>1)party();spark(innerWidth/2,70,30,400);setTimeout(()=>{if(!busy)hud.style.display='none'},2500)}
 const dim=document.createElement('div');dim.id='dim';document.body.append(dim);
 function tone(f,d,type,v,wait=0){try{const o=ac.createOscillator(),a=ac.createGain(),t=ac.currentTime+wait;o.type=type;o.frequency.value=f;a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(a).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
 function drama(){const n=$('#result b').textContent,e=document.createElement('div');e.className='fx';
-if(n=='圣杯'||n=='立杯！'){e.classList.add('gold');[262,392,523,659].forEach((f,i)=>tone(f,2.5,'sine',.15,i*.08));spark(innerWidth/2,innerHeight/2,40,600);
-const b=document.createElement('button');b.textContent='🎋 神明允了，摇签筒';b.onclick=draws;$('#result').append(b)}
-else{const sad=n=='阴杯';if(sad){e.classList.add('dark');tone(55,1.8,'sawtooth',.35);tone(41,2,'square',.2,.15)}else[520,660,520,660,780].forEach((f,i)=>tone(f,.12,'square',.08,i*.13));
+if(n=='聖杯'||n=='立杯！'){e.classList.add('gold');[262,392,523,659].forEach((f,i)=>tone(f,2.5,'sine',.15,i*.08));spark(innerWidth/2,innerHeight/2,40,600);
+const b=document.createElement('button');b.textContent='🎋 神明允了，搖籤筒';b.onclick=draws;$('#result').append(b)}
+else{const sad=n=='陰杯';if(sad){e.classList.add('dark');tone(55,1.8,'sawtooth',.35);tone(41,2,'square',.2,.15)}else[520,660,520,660,780].forEach((f,i)=>tone(f,.12,'square',.08,i*.13));
 for(let k=0;k<18;k++){const s=document.createElement('span');s.textContent=sad?pick(['☁️','🌧️','⚡']):pick(['哈','😂','嘻']);s.style.left=Math.random()*90+'%';s.style.top=Math.random()*(sad?30:85)+'%';e.append(s)}}
 document.body.append(e);setTimeout(()=>e.remove(),2800)}
-const LOTS=[['上上','云开月出照前庭，所向今朝路自平','大胆去做，时机正好。'],['上吉','春雨一犁田水满，只等勤人下种忙','有贵人，也要自己动手。'],['中吉','小舟慢慢过长滩，稳把篙来不算难','别急，一步一步来。'],['中平','半山亭上且歇脚，喝口清茶再赶路','先休息，再决定。'],['小吉','墙角新芽刚冒头，日日浇来自成荫','小事可成，贵在坚持。'],['下签转运','风大且收船上岸，明朝潮稳再扬帆','缓一缓不是输，是蓄力。']];
-function draws(){const o=document.createElement('div');o.id='lot';o.innerHTML='<div><span class="tube">🎋</span><p>签筒摇摇……</p></div>';document.body.append(o);for(let k=0;k<12;k++)setTimeout(()=>clack(500+Math.random()*700,.2),k*120);
-setTimeout(()=>{const i=Math.random()*LOTS.length|0,[g1,v,a]=LOTS[i];o.firstChild.innerHTML=`<p>第 ${i+1} 签　${g1}</p><p style="font-size:1.6rem;color:#a8201a">${v.replace('，','，<br>')}</p><p>${a}</p><button>收下灵签</button>`;o.querySelector('button').onclick=()=>o.remove();tone(880,1.5,'sine',.2)},1600)}
+const LOTS=[['上上','雲開月出照前庭，所向今朝路自平','大膽去做，時機正好。'],['上吉','春雨一犁田水滿，只等勤人下種忙','有貴人，也要自己動手。'],['中吉','小舟慢慢過長灘，穩把篙來不算難','別急，一步一步來。'],['中平','半山亭上且歇腳，喝口清茶再趕路','先休息，再決定。'],['小吉','牆角新芽剛冒頭，日日澆來自成蔭','小事可成，貴在堅持。'],['下籤轉運','風大且收船上岸，明朝潮穩再揚帆','緩一緩不是輸，是蓄力。']];
+function draws(){const o=document.createElement('div');o.id='lot';o.innerHTML='<div><span class="tube">🎋</span><p>籤筒搖搖……</p></div>';document.body.append(o);for(let k=0;k<12;k++)setTimeout(()=>clack(500+Math.random()*700,.2),k*120);
+setTimeout(()=>{const i=Math.random()*LOTS.length|0,[g1,v,a]=LOTS[i];o.firstChild.innerHTML=`<p>第 ${i+1} 籤　${g1}</p><p style="font-size:1.6rem;color:#a8201a">${v.replace('，','，<br>')}</p><p>${a}</p><button>收下靈籤</button>`;o.querySelector('button').onclick=()=>o.remove();tone(880,1.5,'sine',.2)},1600)}
+function crack(w,v){try{const n=ac.sampleRate*.12|0,buf=ac.createBuffer(1,n,ac.sampleRate),d=buf.getChannelData(0);for(let k=0;k<n;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/n,4);const s=ac.createBufferSource(),a=ac.createGain();s.buffer=buf;a.gain.value=v;s.connect(a).connect(ac.destination);s.start(ac.currentTime+w)}catch(e){}}
+function jackpot(){if($('#jack'))return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+const o=document.createElement('div'),timers=[];o.id='jack';o.innerHTML='<h2>三聖杯<br>大吉大利</h2>';
+['🐉','🏮','🧧','💰'].forEach((t,k)=>{const e=document.createElement('i');e.textContent=t;e.style[k<2?'top':'bottom']='6%';e.style[k%2?'right':'left']='8%';o.append(e)});
+document.body.append(o);
+for(let k=0;k<45;k++)crack(Math.random()*3.5,.2+Math.random()*.3);
+[0,1.2,2.4].forEach(w=>{tone(98,2,'sawtooth',.2,w);tone(147,2,'sine',.25,w)});
+[523,523,659,784,659,784,1047].forEach((f,k)=>tone(f,k==6?1.8:.25,'square',.1,.3+k*.22));
+for(let k=0;k<14;k++)timers.push(setTimeout(()=>{spark(innerWidth*(.1+Math.random()*.8),innerHeight*(.1+Math.random()*.7),22,420);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}},k*380));
+timers.push(setTimeout(party,100),setTimeout(party,2200),setTimeout(party,4400),setTimeout(()=>o.remove(),8000));
+o.onclick=()=>{timers.forEach(clearTimeout);o.remove()}}
 function boom(f,v){clack(f,v);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
-function release(){if(!start)return;const power=Math.min((performance.now()-start)/1500,1);start=0;busy=true;btn.disabled=true;bar.style.width=0;btn.firstChild.textContent='杯在乱飞！';document.body.classList.remove('holding');
+function release(){if(!start)return;const power=Math.min((performance.now()-start)/1500,1);start=0;busy=true;btn.disabled=true;bar.style.width=0;btn.firstChild.textContent='杯在亂飛！';document.body.classList.remove('holding');
 const stand=Math.random()<.01,flat=[Math.random()<.5,Math.random()<.5];boost=1+energy/50;burst();score=0;combo=0;hud.textContent='0';hud.classList.remove('final');hud.style.display='block';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,frames=calm?20:200;
 body.forEach((c,i)=>{const a=-Math.PI/2+(i?.8:-.8)+(Math.random()-.5),v=(calm?6:17)+power*12+(calm?0:energy*.16);c.vx=c.vx*1.5+Math.cos(a)*v;c.vy=c.vy*1.5+Math.sin(a)*v;c.rx=state[i].x;c.z=state[i].z;c.end=null});
@@ -157,26 +174,26 @@ c.rx+=c.vx*1.3+9;c.z+=c.vx*.6;draw(i,c.rx,c.z,-c.y,c.x)}
 else{if(!c.end)c.end={x:c.x,y:c.y,rx:c.rx,z:c.z,tx:Math.ceil(c.rx/360)*360+720+i*720+(flat[i]||stand&&!i?0:180),tz:Math.ceil(c.z/360)*360+(stand&&!i?90:(Math.random()-.5)*60)};
 const e=c.end,t=Math.min((f-frames)/(i?160:55),1),r=1-(1-t)*(1-t),up=Math.sin(Math.PI*t)*(i?190:90)+(stand&&!i?r*40:0);
 draw(i,e.rx+(e.tx-e.rx)*r,e.z+(e.tz-e.z)*r,-e.y*(1-r)+up,e.x*(1-r))}});
-if(f==frames+1){dim.className='on';hud.textContent='开杯……';[0,.35,.65,.9,1.12,1.3,1.46,1.6,1.72,1.83,1.93,2.02].forEach(w=>tone(90,.15,'triangle',.5,w))}
+if(f==frames+1){dim.className='on';hud.textContent='開杯……';[0,.35,.65,.9,1.12,1.3,1.46,1.6,1.72,1.83,1.93,2.02].forEach(w=>tone(90,.15,'triangle',.5,w))}
 if(f==frames+55)clack(900,.5);
 const[a,b]=body,dx=b.cx+b.x-a.cx-a.x,dy=b.cy+b.y-a.cy-a.y;
-if(f<=frames&&Math.hypot(dx,dy)<a.w*.55&&(b.vx-a.vx)*dx+(b.vy-a.vy)*dy<0){[a.vx,b.vx]=[b.vx,a.vx];[a.vy,b.vy]=[b.vy,a.vy];boom(1100,.4);hitScore(a.cx+a.x,a.cy+a.y,500,'双杯对撞！')}}
+if(f<=frames&&Math.hypot(dx,dy)<a.w*.55&&(b.vx-a.vx)*dx+(b.vy-a.vy)*dy<0){[a.vx,b.vx]=[b.vx,a.vx];[a.vy,b.vy]=[b.vy,a.vy];boom(1100,.4);hitScore(a.cx+a.x,a.cy+a.y,500,'雙杯對撞！')}}
 (function step(now){acc+=Math.min(now-last,100);last=now;while(acc>=16.6&&f<frames+160){tick();acc-=16.6}
 if(f<frames+160)return requestAnimationFrame(step);
 bumps.forEach(e=>e.style.display='none');state=body.map(c=>({x:c.end.tx%360,z:c.end.tz%360}));boom(900,.5);dim.className='';finish(stand,flat);tally();drama()})(last)}
 
 const pick=a=>a[Math.random()*a.length|0];
-const R={sheng:['圣杯','一平一凸',['神明点头了：可以，放手去做。','允啦！记得事成要还愿。','这事有谱，但自己也要出力哦。']],
-xiao:['笑杯','两面平朝上',['神明笑而不语，是不是问得不够清楚？','呵呵，你心里早有答案了吧。','时机未到，换个问法再来。']],
-yin:['阴杯','两面凸朝上',['神明摇头：先缓一缓。','不太妥，再想想别的路。','现在不宜，喝杯茶冷静一下。']],
-li:['立杯！','百年难得一见',['筊杯站起来了！神明有话要亲自跟你说。']]};
+const R={sheng:['聖杯','一平一凸',['神明點頭了：可以，放手去做。','允啦！記得事成要還願。','這事有譜，但自己也要出力哦。']],
+xiao:['笑杯','兩面平朝上',['神明笑而不語，是不是問得不夠清楚？','呵呵，你心裡早有答案了吧。','時機未到，換個問法再來。']],
+yin:['陰杯','兩面凸朝上',['神明搖頭：先緩一緩。','不太妥，再想想別的路。','現在不宜，喝杯茶冷靜一下。']],
+li:['立杯！','百年難得一見',['筊杯站起來了！神明有話要親自跟你說。']]};
 function finish(stand,flat){const k=stand?'li':flat[0]!=flat[1]?'sheng':flat[0]?'xiao':'yin';const[n,desc,msg]=R[k];
-streak=k=='sheng'?streak+1:0;let extra=streak&&streak<3?`连续 ${streak} 个圣杯`:'';
-if(streak>=3){extra='连得三圣杯，大吉！神明正式应允';streak=0;party()}if(k=='li')party();
+streak=k=='sheng'?streak+1:0;let extra=streak&&streak<3?`連續 ${streak} 個聖杯`:'';
+if(streak>=3){extra='連得三聖杯，大吉！神明正式應允';streak=0;setTimeout(jackpot,200)}if(k=='li')party();
 $('#result').innerHTML=`<b>${n}</b><p>${pick(msg)}</p><p>${desc}　${extra}</p>`;
 [660,k=='sheng'?990:k=='yin'?330:780].forEach((f,i)=>setTimeout(()=>clack(f,.25),i*140));
 history.unshift(($('#q').value.trim()?'「'+$('#q').value.trim()+'」':'')+n);history=history.slice(0,5);$('#log').innerText=history.join('\n');
-busy=false;btn.disabled=false;btn.firstChild.textContent='按住再掷一次'}
+busy=false;btn.disabled=false;btn.firstChild.textContent='按住再擲一次'}
 function party(){for(let i=0;i<50;i++){const e=document.createElement('span');e.className='bit';e.textContent=pick(['🧧','✨','🪙','🏮']);e.style.left=Math.random()*95+'vw';e.style.animationDelay=Math.random()+'s';document.body.append(e);setTimeout(()=>e.remove(),4000)}}
 
 [btn,$('#stage')].forEach(el=>{el.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();el.setPointerCapture(e.pointerId);press(e)});
