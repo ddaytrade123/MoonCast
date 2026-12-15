@@ -89,6 +89,7 @@ body.hudon h1,body.hudon #realm{opacity:.08;transition:opacity .2s}#realm{cursor
 .bolt{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#ff5a4a66;pointer-events:none}.bolt.hit{width:56px;margin-left:-28px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 30px #7fe0ff}
 .toast{position:fixed;z-index:40;left:50%;transform:translateX(-50%);background:#f7e5b5;color:#4a140c;border:3px solid #a8201a;border-radius:20px;padding:8px 18px;font-size:1.1rem;pointer-events:none;white-space:nowrap;animation:fade 3.2s forwards}
 .mini{font-size:1rem;width:auto;padding:6px 16px;margin:8px 4px 0;border-width:2px}
+#lot textarea{width:100%;height:110px;font-size:.8rem;border:2px solid #a8201a;border-radius:8px;background:#fffaf0;color:#4a140c;user-select:text;-webkit-user-select:text;word-break:break-all}
 #q:disabled{pointer-events:none;opacity:.4}
 .ban{position:fixed;z-index:20;left:0;right:0;top:30%;text-align:center;font-size:2.4rem;font-weight:900;letter-spacing:.2em;text-shadow:0 0 18px currentColor,0 3px 0 #000;pointer-events:none;animation:ban 1.4s forwards}.ban.big{top:18%;font-size:3rem}
 @keyframes ban{0%{transform:scale(2.4);opacity:0}18%{transform:scale(1);opacity:1}75%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
@@ -156,7 +157,8 @@ if(nx){const into=xp-lo-L*sp;pct=into/sp*100;sub=nx[1]-xp<2?'⚡ 瓶頸！再擲
 $('#realm').innerHTML=`<b>${title(xp)}</b> <small>第 ${lay(xp).i+1}／${REALMS.length} 境界</small><div class="rbar"><i style="width:${pct}%"></i></div><small>${sub}</small><br><small>📖 點我查看境界表</small>`}
 function realmTable(){if(busy||start)return;const cur=lv(xp),o=document.createElement('div');o.id='lot';o.className='guide';
 o.innerHTML='<div><b>修仙境界（共 '+REALMS.length+' 大境界）</b><p>'+REALMS.map(([n,lo],i)=>{const nx=REALMS[i+1];return(i<cur?'✅ ':i==cur?'👉 ':'🔒 ')+'<b>'+n+'</b>　'+(nx?'九層，每層 '+Math.round((nx[1]-lo)/9).toLocaleString():'最終境界')+'<br>　　'+lo.toLocaleString()+' 修為起'}).join('<br>')+'</p><p>狂熱模式每局的功德會累積成修為。每個大境界分九層，每局最多晉升一層。修滿九層後，要先渡過天劫（躲雷電小遊戲）才能突破。</p><button>知道了</button></div>';
-document.body.append(o);o.querySelector('button').onclick=()=>o.remove()}
+document.body.append(o);o.querySelector('button').onclick=()=>o.remove();
+if(cur==REALMS.length-1){const q=document.createElement('p');q.style.cssText='opacity:.3;font-size:.8rem;margin:2px';q.innerHTML='<button class="opt" id="sac" style="font-size:.8rem;padding:2px 10px">🕯</button>';o.firstChild.append(q);q.firstChild.onclick=()=>{o.remove();sacrifice()}}}
 // 每局最多晉升一層；九層要渡劫成功才能進下一個大境界，多出的功德不累積
 function addXp(n){const{i,L,sp,lo,nx}=lay(xp);let v=xp+n;
 if(nx){if(L<8)v=Math.min(v,Math.ceil(lo+(L+1)*sp));else if(v>=nx[1]){xp=nx[1]-1;store.set('zb-xp',xp);realmUI();const go=()=>showing()?setTimeout(go,500):tribulation(i+1,nx[1]);setTimeout(go,1200);return}}
@@ -168,10 +170,10 @@ document.body.append(o);[0,.9,1.8].forEach(w=>{tone(70,1.2,'sawtooth',.3,w);crac
 [392,523,659,784,1047].forEach((f,k)=>tone(f,k==4?1.6:.3,'square',.1,2.4+k*.2));party();setTimeout(party,1500);vib(200);setTimeout(()=>o.remove(),6000);o.onclick=()=>o.remove()}
 function settings(){if(busy||start)return;let wipe=0,tm;const o=document.createElement('div');o.id='lot';o.className='guide';document.body.append(o);
 const rows=[['模式','mode',[['crazy','🔥 狂熱'],['basic','🍵 基礎']]],['音效','sound',[[1,'開'],[0,'關']]],['震動','vib',[[1,'開'],[0,'關']]]];
-const paint=()=>{o.innerHTML='<div><b>設定</b>'+rows.map(([t,k,os])=>`<p>${t}<br>`+os.map(([v,l])=>`<button class="opt${String(cfg[k])==String(v)?' on':''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')+'</p>').join('')+`<p style="font-size:.95rem">基礎模式：只保留擲杯與結果，不計功德、不累積修為。</p><p><button class="opt" id="tut">📘 重看新手引導</button><br><button class="opt" id="wipe">${['🗑 清除遊戲紀錄','再按一次確認清除','已清除 ✓'][wipe]}</button></p><button id="ok">完成</button></div>`;
+const paint=()=>{o.innerHTML='<div><b>設定</b>'+rows.map(([t,k,os])=>`<p>${t}<br>`+os.map(([v,l])=>`<button class="opt${String(cfg[k])==String(v)?' on':''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')+'</p>').join('')+`<p style="font-size:.95rem">基礎模式：只保留擲杯與結果，不計功德、不累積修為。</p><p><button class="opt" id="tut">📘 重看新手引導</button><button class="opt" id="sv">💾 存檔備份</button><br><button class="opt" id="wipe">${['🗑 清除遊戲紀錄','再按一次確認清除','已清除 ✓'][wipe]}</button></p><button id="ok">完成</button></div>`;
 o.querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>{cfg[b.dataset.k]=b.dataset.k=='mode'?b.dataset.v:+b.dataset.v;store.set('zb-cfg',cfg);if(cfg.mode=='basic')hudShow(0);paint()});
-o.querySelector('#wipe').onclick=()=>{if(wipe==0){wipe=1;tm=setTimeout(()=>{wipe=0;paint()},4000)}else if(wipe==1){clearTimeout(tm);wipe=2;best=0;xp=0;HIST=[];ST=newST();ACHD={};gd=0;armed=0;gcUI();logUI();try{['zb-best','zb-xp','zb-st','zb-ach','zb-hist','zb-lastlot','zb-pool'].forEach(k=>localStorage.removeItem(k))}catch(e){}realmUI()}paint()};
-o.querySelector('#tut').onclick=()=>{o.remove();tutorial()};o.querySelector('#ok').onclick=()=>o.remove()};paint()}
+o.querySelector('#wipe').onclick=()=>{if(wipe==0){wipe=1;tm=setTimeout(()=>{wipe=0;paint()},4000)}else if(wipe==1){clearTimeout(tm);wipe=2;best=0;xp=0;HIST=[];ST=newST();ACHD={};gd=0;armed=0;fate=0;gcUI();logUI();try{['zb-best','zb-xp','zb-st','zb-ach','zb-hist','zb-lastlot','zb-pool','zb-fate'].forEach(k=>localStorage.removeItem(k))}catch(e){}realmUI()}paint()};
+o.querySelector('#tut').onclick=()=>{o.remove();tutorial()};o.querySelector('#sv').onclick=()=>{o.remove();saveBox()};o.querySelector('#ok').onclick=()=>o.remove()};paint()}
 $('#realm').onclick=realmTable;const cfgb=document.createElement('button');cfgb.id='cfgb';cfgb.textContent='⚙';cfgb.setAttribute('aria-label','設定');cfgb.onclick=settings;document.body.append(cfgb);
 realmUI();
 const newST=()=>({n:0,sheng:0,xiao:0,yin:0,li:0,maxStreak:0,jack:0,tiger:0,trib:0,maxScore:0,fish:{},lots:[]});
@@ -380,7 +382,7 @@ if(Math.random()<.45)tigerAt=60;
 pop(innerWidth/2-130,innerHeight*.75,'← → 或點左右邊接杯！')}
 function events(f,frames){
 pads.forEach((p,i)=>{if(p.left>0&&!--p.left)p.e.classList.remove('up');if(!p.left)return;
-body.forEach(c=>{const x=c.cx+c.x,y=c.cy+c.y;if(y>innerHeight-130&&c.vy>-10&&(i?x>innerWidth*.5:x<innerWidth*.5)){c.vy=-24;c.vx=(i?-1:1)*(3+Math.random()*8);frames=Math.min(720,frames+40);hitScore(x,y-40,300,'好接！');boom(600,.5)}})});
+body.forEach(c=>{const x=c.cx+c.x,y=c.cy+c.y;if(y>innerHeight-130&&c.vy>-10&&(i?x>innerWidth*.5:x<innerWidth*.5)){c.vy=-24;c.vx=(i?-1:1)*(3+Math.random()*8);frames=Math.min(900,frames+40);hitScore(x,y-40,300,'好接！');boom(600,.5)}})});
 crackers.forEach((k,n)=>{if(!k.fuse&&body.some(c=>Math.hypot(c.cx+c.x-k.x,c.cy+c.y-k.y)<20+c.w*.3))crackers.forEach((o,m)=>{if(!o.fuse)o.fuse=1+Math.abs(m-n)*6})});
 crackers=crackers.filter(k=>{if(k.fuse&&!--k.fuse){crack(0,.6);hitScore(k.x,k.y,150,'碰！');spark(k.x,k.y,6,200);body.forEach(c=>{if(Math.hypot(c.cx+c.x-k.x,c.cy+c.y-k.y)<160){c.vy-=7;c.vx+=(Math.random()-.5)*10}});k.el.remove();return false}return true});
 if(tigerAt&&f==tigerAt){const el=document.createElement('div');el.id='tiger';el.textContent='🐯';document.body.append(el);tiger={el,c:body[Math.random()*2|0],x:-100,y:innerHeight*.4,hits:5,time:240,held:false};el.onpointerdown=e=>{e.stopPropagation();const t=tiger;if(!t||!t.held)return;t.hits--;clack(900,.4);spark(t.x+45,t.y+45,4,120);pop(t.x,t.y,t.hits>0?'再 '+t.hits+' 下！':'鬆口了！')};frames=Math.max(frames,f+320);tone(90,.8,'sawtooth',.3)}
@@ -393,7 +395,7 @@ if(tiger)tiger.el.style.transform=`translate(0,0)`,tiger.el.style.left=t.x+'px',
 return frames}
 function boom(f,v){clack(f,v);vib(12);const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
 function release(){if(!start)return;const power=Math.min((performance.now()-start)/1500,1);start=0;busy=true;qiRelease();btn.disabled=true;bar.style.width=0;btn.firstChild.textContent='杯在亂飛！';document.body.classList.remove('holding');
-const stand=Math.random()<.01,flat=[Math.random()<.5,Math.random()<.5];boost=1+energy/50;burst();score=0;combo=0;hud.textContent='0';hud.classList.remove('final');hudShow(1);
+const fated=fate>0;if(fated){fate--;store.set('zb-fate',fate)}const stand=!fated&&Math.random()<.01,flat=fated?(Math.random()<.5?[true,false]:[false,true]):[Math.random()<.5,Math.random()<.5];boost=1+energy/50;burst();score=0;combo=0;hud.textContent='0';hud.classList.remove('final');hudShow(1);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches||cfg.mode=='basic';let frames=calm?20:200;
 body.forEach((c,i)=>{const a=-Math.PI/2+(i?.8:-.8)+(Math.random()-.5),v=(calm?6:17)+power*12+(calm?0:energy*.16);c.vx=c.vx*1.5+Math.cos(a)*v;c.vy=c.vy*1.5+Math.sin(a)*v;c.rx=state[i].x;c.z=state[i].z;c.end=null});
 if(!calm)bumps.forEach(e=>{e.style.display='block';e.style.left=e.fx*innerWidth+'px';e.style.top=e.fy*innerHeight+'px'});
@@ -410,7 +412,7 @@ c.rx+=c.vx*1.3+9;c.z+=c.vx*.6;draw(i,c.rx,c.z,-c.y,c.x)}
 else{if(!c.end)c.end={x:c.x,y:c.y,rx:c.rx,z:c.z,tx:Math.ceil(c.rx/360)*360+720+i*720+(flat[i]||stand&&!i?0:180),tz:Math.ceil(c.z/360)*360+(stand&&!i?90:(Math.random()-.5)*60)};
 const e=c.end,t=Math.min((f-frames)/(i?160:55),1),r=1-(1-t)*(1-t),up=Math.sin(Math.PI*t)*(i?190:90)+(stand&&!i?r*40:0);
 draw(i,e.rx+(e.tx-e.rx)*r,e.z+(e.tz-e.z)*r,-e.y*(1-r)+up,e.x*(1-r))}});
-if(!calm&&f<=frames){frames=Math.min(900,frames+fishes(f));frames=events(f,frames)}else{clearFish();clearExtra();dblLeft=0}
+if(!calm&&f<=frames){frames=Math.min(900,frames+fishes(f));frames=events(f,frames);frames=Math.max(frames,f)}else{clearFish();clearExtra();dblLeft=0}
 if(f==frames+1){dim.className='on';hud.textContent='開杯……';[0,.35,.65,.9,1.12,1.3,1.46,1.6,1.72,1.83,1.93,2.02].forEach(w=>tone(90,.15,'triangle',.5,w))}
 if(f==frames+55)clack(900,.5);
 const[a,b]=body,dx=b.cx+b.x-a.cx-a.x,dy=b.cy+b.y-a.cy-a.y;
@@ -455,6 +457,7 @@ tone(55,2.5,'sine',.7);crack(0,.9);[0,.5,.9,1.2].forEach(w=>tone(80,.3,'triangle
 setTimeout(()=>{[196,262,330,392,523].forEach(f=>tone(f,2,'sawtooth',.08));[0,.1,.25].forEach(w=>crack(w,1));vib([200,60,400]);if(!still())$('main').classList.add('quake')},1300);
 setTimeout(()=>{o.remove();$('main').classList.remove('quake')},3200)}
 function godStart(){god=armed&&fxOn()?1:0;armed=0;if(!god){gcUI();return}gd=0;store.set('zb-pool',0);gcUI();
+banner('穿過天門，功德暴增！','#ffe37a');{const h=document.body.lastChild;h.style.fontSize='1.6rem';h.style.top='42%'}
 document.body.classList.add('god');cups.forEach(c=>c.classList.add('godcup'));sky=document.createElement('div');sky.id='sky';sky.textContent='天門';document.body.append(sky)}
 function godTick(f){const now=performance.now(),x=innerWidth*(.5+.34*Math.sin(now/900)),y=innerHeight*(.2+.07*Math.sin(now/570));
 sky.style.left=x+'px';sky.style.top=y+'px';
@@ -470,6 +473,29 @@ for(let j=0;j<[14,26,50][k];j++){const e=document.createElement('i');e.textConte
 document.body.append(o);for(let j=0;j<=k*2+2;j++){tone(262*(1+j*.25),1.6,'triangle',.18,j*.18);crack(j*.18,.4+k*.2)}vib([100,80,100+k*300]);if(k)party();
 const born=Date.now();o.querySelector('button').onclick=()=>{if(Date.now()-born>1500)o.remove()}}
 gcUI();addEventListener('click',()=>gcEl.style.display=cfg.mode=='basic'?'none':'');
+// ===== 獻祭道行（只有飛升仙人）：道基不動，100 萬修為 = 1 年，不留任何痕跡 =====
+let fate=+store.get('zb-fate',0)||0;
+const BASE=REALMS[REALMS.length-1][1];
+function sacrifice(){if(busy||start||lv(xp)<REALMS.length-1)return;let armedIdx=-1,tm;const o=document.createElement('div');o.id='lot';o.className='guide';document.body.append(o);
+const OPT=[['燃香',.1,'功德池 +50%'],['逆天・三杯',.3,'接下來連續 3 次擲杯必得聖杯'],['逆天・九杯',.7,'接下來連續 9 次擲杯必得聖杯']];
+const cost=p=>Math.floor((xp-BASE)*p/1e6)*1e6;
+const paint=()=>{const yrs=Math.floor((xp-BASE)/1e6);
+o.innerHTML='<div><b>獻祭道行</b><p>道基不動，只燒道行。<br>目前道行 '+yrs+' 年'+(fate?'<br>逆天尚餘 '+fate+' 杯':'')+'</p>'+OPT.map(([n,p,d],i)=>{const c=cost(p);return `<p><button class="opt" data-i="${i}"${c<1e6?' disabled':''}>${armedIdx==i?'再按一次，確定獻祭':n+'　折損道行 '+c/1e6+' 年'}</button><br><small>${d}</small></p>`}).join('')+'<button id="ok">離開</button></div>';
+o.querySelector('#ok').onclick=()=>o.remove();
+o.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(armedIdx!=i){armedIdx=i;clearTimeout(tm);tm=setTimeout(()=>{armedIdx=-1;paint()},4000);return paint()}
+clearTimeout(tm);const c=cost(OPT[i][1]);if(c<1e6||xp-c<BASE)return;xp-=c;store.set('zb-xp',xp);realmUI();
+if(i==0){gd=Math.min(100,gd+50);store.set('zb-pool',gd);gcUI()}else{fate+=i==1?3:9;store.set('zb-fate',fate)}
+armedIdx=-1;tone(70,1.5,'sawtooth',.3);paint()})};paint()}
+// ===== 存檔備份：匯出成一段文字，換裝置時貼上匯入 =====
+function saveBox(){if(busy||start)return;let sure=0,tm,keep='';const o=document.createElement('div');o.id='lot';o.className='guide';document.body.append(o);
+const pack=()=>{const d={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^zb-[a-z]+$/.test(k))d[k]=localStorage.getItem(k)}}catch(e){}return 'ZB1:'+btoa(unescape(encodeURIComponent(JSON.stringify(d))))};
+const paint=(msg='')=>{o.innerHTML='<div><b>存檔備份</b><p style="font-size:.95rem">修為、成就、紀錄只存在這個瀏覽器裡。換手機、換瀏覽器或清除網站資料前，請先複製存檔。</p><p><button class="opt" id="ex">📤 匯出存檔</button></p><textarea id="ta" placeholder="匯出的存檔會出現在這裡；要匯入，請把存檔文字貼到這裡"></textarea><p><button class="opt" id="im">'+(sure?'再按一次，確定覆蓋目前進度':'📥 匯入存檔')+'</button></p><p style="font-size:.9rem">'+msg+'</p><button id="ok">離開</button></div>';
+o.querySelector('#ok').onclick=()=>o.remove();const ta=o.querySelector('#ta');ta.value=keep;
+o.querySelector('#ex').onclick=()=>{keep=ta.value=pack();ta.select();let ok=0;try{ok=document.execCommand('copy')}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(ta.value)}catch(e){}tmsg=ok?'已複製。請貼到備忘錄或傳給自己保存。':'請全選上方文字，自行複製保存。';o.querySelector('p:last-of-type').textContent=tmsg};
+o.querySelector('#im').onclick=()=>{keep=ta.value;const v=ta.value.trim();let d;try{if(v.length>5e5||!v.startsWith('ZB1:'))throw 0;d=JSON.parse(decodeURIComponent(escape(atob(v.slice(4)))));if(!d||typeof d!='object')throw 0;
+for(const[k,x]of Object.entries(d)){if(!/^zb-[a-z]+$/.test(k)||typeof x!='string')throw 0;JSON.parse(x)}}catch(e){sure=0;return paint('存檔格式不對，請確認有完整貼上。')}
+if(!sure){sure=1;clearTimeout(tm);tm=setTimeout(()=>{sure=0;paint()},5000);return paint(v?'匯入會覆蓋目前的進度。':'')}
+try{Object.keys(d).forEach(k=>localStorage.setItem(k,d[k]))}catch(e){return paint('寫入失敗，瀏覽器可能禁止儲存。')}location.reload()}};let tmsg;paint()}
 // ===== 香爐與裊裊香煙 =====
 (()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.id='smoke';document.body.append(c);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
