@@ -104,6 +104,20 @@ body.hudon h1,body.hudon #realm{opacity:.08;transition:opacity .2s}#realm{cursor
 #zj small{cursor:pointer;border:1px solid #ffd86b88;border-radius:20px;padding:10px 24px}
 @keyframes zin{from{opacity:0}to{opacity:1}}@keyframes cut{0%,40%{transform:rotate(-8deg) scaleX(0)}55%{transform:rotate(-8deg) scaleX(1);opacity:1}100%{transform:rotate(-8deg) scaleX(1);opacity:0}}
 @keyframes ring{0%{transform:scale(.1);opacity:1}100%{transform:scale(3);opacity:.1}}
+#gc{margin:6px auto;max-width:260px}.gbar{height:12px;border-radius:6px;background:#0004;border:1px solid #f2bd4b;overflow:hidden}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#ff9d00,#fff2a8);transition:width .8s}
+#gc.full .gbar{animation:gbeat 1s infinite}#gc button{width:auto;font-size:1.2rem;padding:6px 18px;margin-top:6px;animation:gbeat 1s infinite}
+@keyframes gbeat{15%{transform:scale(1.07);box-shadow:0 0 22px #ffb400}}
+body.hudon #gc{opacity:.08}body.god #hud{font-size:3.6rem;text-shadow:0 0 24px #ffb400}
+.godcup{filter:sepia(1) saturate(5) drop-shadow(0 0 16px #ffb400)}body.god .bump{filter:drop-shadow(0 0 18px #ffd23f) brightness(1.5)}
+#sky{position:fixed;z-index:6;width:130px;height:130px;margin:-65px;border:6px double #ffe37a;border-radius:50%;box-shadow:0 0 30px #ffb400,inset 0 0 30px #ffb400;color:#ffe37a;font-size:1.5rem;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#kai,#ky{position:fixed;inset:0;z-index:44;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden;color:#fff2a8;background:#050308;font-family:serif;user-select:none}
+#kai i{position:absolute;bottom:0;width:38vw;height:100%;background:linear-gradient(90deg,transparent,#ffd23f,#fff,#ffd23f,transparent);transform-origin:bottom;animation:pillar 1.9s 1.1s both}
+#kai h2{position:relative;margin:0;font-size:22vmin;line-height:1.15;color:#fff;text-shadow:0 0 30px #ff7a00,0 4px 0 #7a1000;animation:gslam .5s 1.7s both}
+@keyframes pillar{0%{transform:scaleY(0)}25%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:.45}}@keyframes gslam{from{transform:scale(5);opacity:0}}
+#ky{background:radial-gradient(circle,#6b3b00,#0b0610 75%);animation:gslam .7s}#ky.g2{background:radial-gradient(circle,#ffcf4a,#8a1c00 45%,#12040a 80%)}
+#ky h2{font-size:3rem;margin:8px;text-shadow:0 0 26px #ff9d00}#ky p{font-size:1.2rem;margin:6px}#ky button{position:relative;width:auto;margin-top:20px;padding:8px 24px}
+#ky i{position:absolute;font-style:normal;font-size:30px;pointer-events:none;animation:gpop 2s infinite both}@keyframes gpop{0%{transform:scale(0);opacity:0}40%{opacity:1}100%{transform:scale(1.8) translateY(-40px);opacity:0}}
+.quake{animation:sh .18s infinite}
 </style>
 </head>
 <body>
@@ -144,7 +158,7 @@ o.innerHTML='<div><b>修仙境界（共 '+REALMS.length+' 大境界）</b><p>'+R
 document.body.append(o);o.querySelector('button').onclick=()=>o.remove()}
 // 每局最多晉升一層；九層要渡劫成功才能進下一個大境界，多出的功德不累積
 function addXp(n){const{i,L,sp,lo,nx}=lay(xp);let v=xp+n;
-if(nx){if(L<8)v=Math.min(v,Math.ceil(lo+(L+1)*sp));else if(v>=nx[1]){xp=nx[1]-1;store.set('zb-xp',xp);realmUI();const go=()=>$('#zj')?setTimeout(go,500):tribulation(i+1,nx[1]);setTimeout(go,1200);return}}
+if(nx){if(L<8)v=Math.min(v,Math.ceil(lo+(L+1)*sp));else if(v>=nx[1]){xp=nx[1]-1;store.set('zb-xp',xp);realmUI();const go=()=>$('#zj')||$('#ky')?setTimeout(go,500):tribulation(i+1,nx[1]);setTimeout(go,1200);return}}
 xp=v;store.set('zb-xp',xp);realmUI()}
 function breakthrough(i){if($('#jack'))return setTimeout(()=>breakthrough(i),1000);
 const o=document.createElement('div');o.id='jack';o.style.animationDuration='6s';o.innerHTML=`<h2>突破！<br>${REALMS[i][0]}</h2>`;
@@ -155,7 +169,7 @@ function settings(){if(busy||start)return;let wipe=0,tm;const o=document.createE
 const rows=[['模式','mode',[['crazy','🔥 狂熱'],['basic','🍵 基礎']]],['音效','sound',[[1,'開'],[0,'關']]],['震動','vib',[[1,'開'],[0,'關']]]];
 const paint=()=>{o.innerHTML='<div><b>設定</b>'+rows.map(([t,k,os])=>`<p>${t}<br>`+os.map(([v,l])=>`<button class="opt${String(cfg[k])==String(v)?' on':''}" data-k="${k}" data-v="${v}">${l}</button>`).join('')+'</p>').join('')+`<p style="font-size:.95rem">基礎模式：只保留擲杯與結果，不計功德、不累積修為。</p><p><button class="opt" id="tut">📘 重看新手引導</button><br><button class="opt" id="wipe">${['🗑 清除遊戲紀錄','再按一次確認清除','已清除 ✓'][wipe]}</button></p><button id="ok">完成</button></div>`;
 o.querySelectorAll('.opt[data-k]').forEach(b=>b.onclick=()=>{cfg[b.dataset.k]=b.dataset.k=='mode'?b.dataset.v:+b.dataset.v;store.set('zb-cfg',cfg);if(cfg.mode=='basic')hudShow(0);paint()});
-o.querySelector('#wipe').onclick=()=>{if(wipe==0){wipe=1;tm=setTimeout(()=>{wipe=0;paint()},4000)}else if(wipe==1){clearTimeout(tm);wipe=2;best=0;xp=0;HIST=[];ST=newST();ACHD={};logUI();try{['zb-best','zb-xp','zb-st','zb-ach','zb-hist','zb-lastlot'].forEach(k=>localStorage.removeItem(k))}catch(e){}realmUI()}paint()};
+o.querySelector('#wipe').onclick=()=>{if(wipe==0){wipe=1;tm=setTimeout(()=>{wipe=0;paint()},4000)}else if(wipe==1){clearTimeout(tm);wipe=2;best=0;xp=0;HIST=[];ST=newST();ACHD={};gd=0;armed=0;gcUI();logUI();try{['zb-best','zb-xp','zb-st','zb-ach','zb-hist','zb-lastlot','zb-pool'].forEach(k=>localStorage.removeItem(k))}catch(e){}realmUI()}paint()};
 o.querySelector('#tut').onclick=()=>{o.remove();tutorial()};o.querySelector('#ok').onclick=()=>o.remove()};paint()}
 $('#realm').onclick=realmTable;const cfgb=document.createElement('button');cfgb.id='cfgb';cfgb.textContent='⚙';cfgb.setAttribute('aria-label','設定');cfgb.onclick=settings;document.body.append(cfgb);
 realmUI();
@@ -182,7 +196,7 @@ function end(win){clearInterval(iv);removeEventListener('keydown',kd);if(win){xp
 const iv=setInterval(()=>{t++;if(t%Math.max(18,52-b*7)==0&&t<need-50){const x=clamp(Math.random()<.5?px+(Math.random()-.5)*140:Math.random()*innerWidth,24,innerWidth-24),el=document.createElement('div');el.className='bolt';el.style.left=x+'px';o.append(el);bolts.push({el,x,a:0})}
 bolts=bolts.filter(k=>{if(++k.a==40){k.el.className='bolt hit';clack(140,.5);vib(40);if(Math.abs(k.x-px)<30){hp--;me.textContent='😵';setTimeout(()=>me.textContent='🧘',400)}}if(k.a>52){k.el.remove();return false}return true});
 me.style.left=px+'px';if(hp>0)tt.textContent='❤️'.repeat(hp)+'🖤'.repeat(3-hp)+'　'+Math.max(0,Math.ceil((need-t)/60))+' 秒';if(hp<=0||t>=need)end(hp>0)},16)}
-function tutorial(){const S=[['① 問事','心中默唸問題，按住下方按鈕（或直接按住筊杯）。'],['② 蓄力','按住時快速甩動手指或滑鼠，靈力越高擲得越猛。鬆手擲出，撞牆、燈籠、魚群都能賺功德。'],['③ 接杯','杯快落地時，點畫面左右邊（電腦按 ← →）把杯打回去，功德更高。'],['④ 修仙','狂熱模式的功德會變成修為，突破大境界前要先渡劫。想安靜問事，到 ⚙ 切換基礎模式。']];let i=0;const o=document.createElement('div');o.id='lot';o.className='guide';document.body.append(o);
+function tutorial(){const S=[['① 問事','心中默唸問題，按住下方按鈕（或直接按住筊杯）。'],['② 蓄力','按住時快速甩動手指或滑鼠，靈力越高擲得越猛。鬆手擲出，撞牆、燈籠、魚群都能賺功德。'],['③ 接杯','杯快落地時，點畫面左右邊（電腦按 ← →）把杯打回去，功德更高。'],['④ 功德池','每擲一局都會累積。集滿後按「釋放天地同賀」，下一擲功德暴增，落定再開天賜。'],['⑤ 修仙','狂熱模式的功德會變成修為，突破大境界前要先渡劫。想安靜問事，到 ⚙ 切換基礎模式。']];let i=0;const o=document.createElement('div');o.id='lot';o.className='guide';document.body.append(o);
 const done=()=>{o.remove();store.set('zb-tut',1)},paint=()=>{o.innerHTML=`<div><b>${S[i][0]}</b><p>${S[i][1]}</p><p>${i+1}／${S.length}</p><button class="opt" id="sk">跳過</button><button id="nx">${i<S.length-1?'下一步':'開始問事'}</button></div>`;o.querySelector('#sk').onclick=done;o.querySelector('#nx').onclick=()=>{++i<S.length?paint():done()}};paint()}
 if(!store.get('zb-tut',0))setTimeout(tutorial,400);
 let ac,busy=false,start=0,streak=0,history=[],state=[{x:0,z:-8},{x:180,z:8}];
@@ -287,18 +301,21 @@ o.innerHTML='<i class="cut"></i><i class="cut two"></i><i class="ring"></i><i cl
 document.body.append(o);tone(1568,2.5,'sine',.12,.1);tone(65,4,'sine',.5,2.2);[196,294,392,587].forEach(f=>tone(f,4,'triangle',.12,2.2));
 [659,784,988].forEach((f,i)=>tone(f,2,'sine',.15,5+i*1.8));[131,262,523,1047].forEach(f=>tone(f,3.5,'triangle',.14,10.4));vib([30,2100,200]);
 const born=Date.now(),close=()=>{o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>o.remove(),800)};o.querySelector('small').onclick=()=>{if(Date.now()-born>3000)close()}}
-function press(e){if(busy||start||$('#zj'))return;lockQ(true);start=performance.now();ptr=e?{x:e.clientX,y:e.clientY}:null;document.body.classList.add('holding');
+function press(e){if(busy||start||$('#zj')||$('#kai')||$('#ky'))return;lockQ(true);start=performance.now();ptr=e?{x:e.clientX,y:e.clientY}:null;document.body.classList.add('holding');
 body=cups.map((c,i)=>{c.style.transform='';const q=c.getBoundingClientRect(),w=q.width,h=q.height;return{w,h,cx:q.left+w/2,cy:q.top+h/2,l:-q.left,r:innerWidth-q.right,t:-q.top,b:innerHeight-q.bottom,x:0,y:0,vx:0,vy:0}});
 btn.firstChild.textContent='握緊了！移動祈禱，鬆手擲出';$('#result').innerHTML='<p>香煙裊裊，神明正在聽……</p>';clack(500,.1);energy=frame=0;prevP=null;cv.width=innerWidth;cv.height=innerHeight;hud.classList.remove('final');hudShow(1);qiStart();charge()}
 function pop(x,y,t){const e=document.createElement('span');e.className='pt';e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';document.body.append(e);setTimeout(()=>e.remove(),800)}
 let combo=0,lastHit=0,best=0;try{best=+localStorage.getItem('zb-best')||0}catch(e){}
 const hud=document.createElement('div');hud.id='hud';document.body.append(hud);
 function spark(x,y,n,far){if(document.querySelectorAll('.spark').length>120)return;for(let k=0;k<n;k++){const s=document.createElement('span');s.className='spark';s.textContent=pick(['✨','💥','🪙','⭐']);s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--x',(Math.random()-.5)*far+'px');s.style.setProperty('--y',(Math.random()-.5)*far+'px');document.body.append(s);setTimeout(()=>s.remove(),600)}}
-function hitScore(x,y,base,label){if(cfg.mode=='basic')return;const now=performance.now();combo=now-lastHit<700?combo+1:1;lastHit=now;const m=Math.min(combo,10),n=Math.round(base*m*boost*(dblLeft>0?2:1));score+=n;
+function hitScore(x,y,base,label){if(cfg.mode=='basic')return;const now=performance.now();combo=now-lastHit<700?combo+1:1;lastHit=now;const m=Math.min(combo,10),n=Math.round(base*m*boost*(dblLeft>0?2:1)*(god?5:1));score+=n;if(god)tone(400+Math.min(combo,20)*60,.5,'triangle',.15);
 hud.textContent=score.toLocaleString();hud.classList.remove('thump');void hud.offsetWidth;hud.classList.add('thump');
 milestone();pop(clamp(x-40,4,innerWidth-170),y,(label||'')+'+'+n+(m>1?' ×'+m:''));spark(x,y,base>10?10:3,base>10?220:90);
 if(combo==5||combo==10||combo==20)pop(innerWidth/2-90,innerHeight*.4,combo+'連擊！'+(combo<10?'好旺':combo<20?'旺到爆':'神明都驚了'))}
-function tally(){if(cfg.mode=='basic'){hudShow(0);return}const n=($('#result b')||{}).textContent,m=n=='立杯！'?10:n=='聖杯'?3:1;const perfect=aimed==3;score*=m*(perfect?2:1);milestone();if(perfect||score>=3000000)setTimeout(zhijing,900);
+function tally(){if(cfg.mode=='basic'){hudShow(0);return}const n=($('#result b')||{}).textContent,m=n=='立杯！'?10:n=='聖杯'?3:1;const perfect=aimed==3;const gift=god?rollGift():-1,boon=god?GIFT[gift][2]:1;score=Math.round(score*m*(perfect?2:1)*boon);milestone();
+// 聖人止境只看扣掉大招加成後的功德
+const zj=perfect||score/(god?5*boon:1)>=3000000;if(god)setTimeout(()=>bless(gift),900);else{gd=Math.min(100,gd+8+(n=='聖杯'?4:0)+(aimed?5:0));store.set('zb-pool',gd)}
+if(zj){const go=()=>$('#ky')?setTimeout(go,500):zhijing();setTimeout(go,1500)}godEnd();gcUI();
 const rec=score>best;if(rec){best=score;try{localStorage.setItem('zb-best',best)}catch(e){}}
 hud.textContent=(m>1?n+' ×'+m+'　':'功德 ')+score.toLocaleString();hud.classList.remove('thump');hud.classList.add('final');
 const L0=lay(xp).i,t0=title(xp),x0=xp;addXp(score);const gain=xp-x0,capped=gain<score?'（每局最多晉升一層）':'';ach(score);const up=title(xp)!=t0&&lay(xp).i==L0?`<br>🌟 晉升 ${title(xp)}`:'';const rank=score>=3000000?'功德無量':score>=800000?'福星高照':score>=150000?'小有福氣':'再接再厲';
@@ -339,7 +356,7 @@ const KINDS=[{e:'🐟',n:'小魚',w:40,p:200,v:3},{e:'🐠',n:'彩魚',w:25,p:60
 let school=[],caught={},dblLeft=0;
 function clearFish(){school.forEach(o=>o.el.remove());school=[]}
 function fishes(f){let extra=0;if(dblLeft>0)dblLeft--;
-if(f%18==1&&school.length<8){let r=Math.random()*100,k=KINDS.find(k=>(r-=k.w)<0)||KINDS[0];const el=document.createElement('div'),d=Math.random()<.5?1:-1;el.className='fish'+(k.rare?' rare':'');el.textContent=k.e;document.body.append(el);school.push({k,el,d,x:d>0?-60:innerWidth,y:innerHeight*(.1+Math.random()*.7),a:Math.random()*7})}
+if(f%(god?6:18)==1&&school.length<(god?16:8)){let r=Math.random()*100,k=KINDS.find(k=>(r-=k.w)<0)||KINDS[0];const el=document.createElement('div'),d=Math.random()<.5?1:-1;el.className='fish'+(k.rare?' rare':'');el.textContent=god?'🐉':k.e;document.body.append(el);school.push({k,el,d,x:d>0?-60:innerWidth,y:innerHeight*(.1+Math.random()*.7),a:Math.random()*7})}
 school=school.filter(o=>{o.x+=o.d*o.k.v;o.a+=.08;const y=o.y+Math.sin(o.a)*20,s=o.k.rare?38:22,fx=o.x+s,fy=y+s;o.el.style.left=o.x+'px';o.el.style.top=y+'px';o.el.style.transform=`scaleX(${-o.d})`;
 const c=body.find(c=>Math.hypot(c.cx+c.x-fx,c.cy+c.y-fy)<s+c.w*.3);
 if(c){const k=o.k;caught[k.e]=(caught[k.e]||0)+1;ST.fish[k.e]=(ST.fish[k.e]||0)+1;hitScore(fx,fy,k.p,k.e+(k.msg||'')+' ');boom(k.rare?1900:1200,.4);spark(fx,fy,k.rare?30:8,k.rare?400:160);
@@ -349,7 +366,7 @@ if(k.rare){[523,659,784,1047].forEach((n,i)=>tone(n,1,'square',.12,i*.1));party(
 o.el.remove();return false}
 if(o.x<-90||o.x>innerWidth+30){o.el.remove();return false}return true});return extra}
 const help=document.createElement('button');help.id='help';help.textContent='？';help.setAttribute('aria-label','玩法說明');document.body.append(help);
-help.onclick=()=>{const o=document.createElement('div');o.id='lot';o.className='guide';o.innerHTML='<div><b>玩法說明</b><p>① 默唸問題，按住筊杯或按鈕。<br>② 快速甩動蓄「靈力」，越高飛得越猛。<br>③ 鬆手擲出，撞牆、燈籠、魚群賺功德。<br>④ 聖杯功德×3，立杯×10。連三聖杯有大獎。<br>⑤ 按久一點、甩快一點，靈力分三階。鬆手前朝「天門」甩去可得加分。<br>⑥ 蓄到三階又命中天門，功德再×2，進入「聖人止境」。單局破 300 萬也會觸發。</p><p>'+KINDS.map(k=>`${k.e} ${k.n} +${k.p} ${k.msg||''}`).join('<br>')+'</p><p>🧨 碰到鞭炮會連環引爆。<br>🐯 虎爺叼杯時，連點牠 5 下有大獎。<br>🏓 杯快落地時按 ← → 或點畫面左右邊，把它打回去。</p><p>⚙ 左上角可切換基礎／狂熱模式。狂熱模式的功德會累積成修為，一路修到飛升仙人。</p><p>連續撞擊最高×10。分數僅供娛樂，不影響杯象。</p><button>知道了</button></div>';document.body.append(o);o.querySelector('button').onclick=()=>o.remove()};
+help.onclick=()=>{const o=document.createElement('div');o.id='lot';o.className='guide';o.innerHTML='<div><b>玩法說明</b><p>① 默唸問題，按住筊杯或按鈕。<br>② 快速甩動蓄「靈力」，越高飛得越猛。<br>③ 鬆手擲出，撞牆、燈籠、魚群賺功德。<br>④ 聖杯功德×3，立杯×10。連三聖杯有大獎。<br>⑤ 按久一點、甩快一點，靈力分三階。鬆手前朝「天門」甩去可得加分。<br>⑥ 蓄到三階又命中天門，功德再×2，進入「聖人止境」。單局破 300 萬也會觸發。<br>⑦ 每擲一局累積功德池（聖杯、命中天門加更多）。集滿按「釋放天地同賀」，下一擲是神通局：功德×5、金雨金龍、穿過大天門再加分。落定後開天賜：小賜×1.2（70%）、中賜×1.5（25%）、大賜×2（5%）。大招不影響聖笑陰杯機率，聖人止境只看扣掉大招加成後的功德。</p><p>'+KINDS.map(k=>`${k.e} ${k.n} +${k.p} ${k.msg||''}`).join('<br>')+'</p><p>🧨 碰到鞭炮會連環引爆。<br>🐯 虎爺叼杯時，連點牠 5 下有大獎。<br>🏓 杯快落地時按 ← → 或點畫面左右邊，把它打回去。</p><p>⚙ 左上角可切換基礎／狂熱模式。狂熱模式的功德會累積成修為，一路修到飛升仙人。</p><p>連續撞擊最高×10。分數僅供娛樂，不影響杯象。</p><button>知道了</button></div>';document.body.append(o);o.querySelector('button').onclick=()=>o.remove()};
 const pads=['l','r'].map(s=>{const e=document.createElement('div');e.className='pad '+s;document.body.append(e);return{e,left:0}});
 let crackers=[],tiger=null,tigerAt=0;
 function flip(i){if(!busy)return;const p=pads[i];p.left=14;p.e.classList.add('up');clack(250,.3)}
@@ -379,8 +396,8 @@ const stand=Math.random()<.01,flat=[Math.random()<.5,Math.random()<.5];boost=1+e
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches||cfg.mode=='basic';let frames=calm?20:200;
 body.forEach((c,i)=>{const a=-Math.PI/2+(i?.8:-.8)+(Math.random()-.5),v=(calm?6:17)+power*12+(calm?0:energy*.16);c.vx=c.vx*1.5+Math.cos(a)*v;c.vy=c.vy*1.5+Math.sin(a)*v;c.rx=state[i].x;c.z=state[i].z;c.end=null});
 if(!calm)bumps.forEach(e=>{e.style.display='block';e.style.left=e.fx*innerWidth+'px';e.style.top=e.fy*innerHeight+'px'});
-boom(300,.5);clearFish();caught={};dblLeft=0;qiAim();if(!calm)setupExtra();let f=0,last=performance.now(),acc=0;
-function tick(){f++;body.forEach((c,i)=>{
+boom(300,.5);clearFish();caught={};dblLeft=0;godStart();qiAim();if(!calm)setupExtra();let f=0,last=performance.now(),acc=0;
+function tick(){f++;if(god&&f<=frames)godTick(f);body.forEach((c,i)=>{
 if(f<=frames){c.vy+=.4;c.x+=c.vx;c.y+=c.vy;let hit=false;
 if(c.x<c.l||c.x>c.r){c.x=clamp(c.x,c.l,c.r);c.vx*=-.93;hit=true}
 if(c.y<c.t||c.y>c.b){const floor=c.y>c.b;c.y=clamp(c.y,c.t,c.b);c.vy*=-.93;if(floor&&f<frames*.7)c.vy-=5;hit=Math.abs(c.vy)>3}
@@ -422,6 +439,33 @@ btn.addEventListener('contextmenu',e=>e.preventDefault());
 btn.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!e.repeat)press()}});
 btn.addEventListener('keyup',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();release()}});
 btn.addEventListener('blur',release);
+// ===== 功德池與大招「天地同賀」 =====
+let gd=+store.get('zb-pool',0)||0,armed=0,god=0,skyHit=0,sky=null;
+const gcEl=document.createElement('div');gcEl.id='gc';$('#realm').after(gcEl);
+function gcUI(){const full=gd>=100;gcEl.style.display=cfg.mode=='basic'?'none':'';gcEl.className=full?'full':'';
+gcEl.innerHTML=`<div class="gbar"><i style="width:${gd}%"></i></div>`+(armed?'<small>神通已開，擲出這一杯！</small>':full?'<button>釋放「天地同賀」</button>':`<small>功德池 ${gd}%</small>`);
+const b=gcEl.querySelector('button');if(b)b.onclick=openGod}
+function openGod(){if(busy||start||$('#kai'))return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+armed=1;gcUI();const o=document.createElement('div');o.id='kai';o.innerHTML='<i></i><h2>天地<br>同賀</h2>';document.body.append(o);
+tone(55,2.5,'sine',.7);crack(0,.9);[0,.5,.9,1.2].forEach(w=>tone(80,.3,'triangle',.6,w));
+setTimeout(()=>{[196,262,330,392,523].forEach(f=>tone(f,2,'sawtooth',.08));[0,.1,.25].forEach(w=>crack(w,1));vib([200,60,400]);if(!still())$('main').classList.add('quake')},1300);
+setTimeout(()=>{o.remove();$('main').classList.remove('quake')},3200)}
+function godStart(){god=armed&&fxOn()?1:0;armed=0;if(!god){gcUI();return}gd=0;store.set('zb-pool',0);gcUI();
+document.body.classList.add('god');cups.forEach(c=>c.classList.add('godcup'));sky=document.createElement('div');sky.id='sky';sky.textContent='天門';document.body.append(sky)}
+function godTick(f){const now=performance.now(),x=innerWidth*(.5+.34*Math.sin(now/900)),y=innerHeight*(.2+.07*Math.sin(now/570));
+sky.style.left=x+'px';sky.style.top=y+'px';
+if(!still()&&f%7==0){const e=document.createElement('span');e.className='bit';e.textContent=pick(['🪙','✨','🏮']);e.style.left=Math.random()*95+'vw';document.body.append(e);setTimeout(()=>e.remove(),2700)}
+body.forEach(c=>{const cx=c.cx+c.x,cy=c.cy+c.y;if(f%3==0)spark(cx,cy,2,50);
+if(f-skyHit>30&&Math.hypot(cx-x,cy-y)<75){skyHit=f;hitScore(x,y,2000,'穿天門 ');spark(x,y,30,320);[784,988,1319].forEach((n,i)=>tone(n,.8,'triangle',.2,i*.06));crack(0,.6)}})}
+function godEnd(){god=0;skyHit=0;document.body.classList.remove('god');cups.forEach(c=>c.classList.remove('godcup'));sky&&sky.remove();sky=null}
+const GIFT=[['小賜','祥雲獻瑞',1.2,'☁️'],['中賜','金龍吐寶',1.5,'🐉'],['大賜','萬神朝賀',2,'🎆']];
+function rollGift(){const r=Math.random();return r<.05?2:r<.3?1:0}
+function bless(k){const[rank,name,m,ic]=GIFT[k],o=document.createElement('div');o.id='ky';o.className='g'+k;
+o.innerHTML=`<h3>天賜・${rank}</h3><h2>${name}</h2><p>功德 ×${m}<br>${score.toLocaleString()}</p>`+(k==2?'<p>天開萬丈金光，諸神齊聲道賀<br>此刻福澤，與你同在</p>':'')+'<button>返回人間</button>';
+for(let j=0;j<[14,26,50][k];j++){const e=document.createElement('i');e.textContent=j%3?ic:'✨';e.style.cssText=`left:${Math.random()*92}%;top:${Math.random()*92}%;animation-delay:${Math.random()*2}s`;o.prepend(e)}
+document.body.append(o);for(let j=0;j<=k*2+2;j++){tone(262*(1+j*.25),1.6,'triangle',.18,j*.18);crack(j*.18,.4+k*.2)}vib([100,80,100+k*300]);if(k)party();
+const born=Date.now();o.querySelector('button').onclick=()=>{if(Date.now()-born>1500)o.remove()}}
+gcUI();addEventListener('click',()=>gcEl.style.display=cfg.mode=='basic'?'none':'');
 </script>
 </body>
 </html>
