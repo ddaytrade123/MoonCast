@@ -118,6 +118,7 @@ body.hudon #gc{opacity:.08}body.god #hud{font-size:3.6rem;text-shadow:0 0 24px #
 #ky h2{font-size:3rem;margin:8px;text-shadow:0 0 26px #ff9d00}#ky p{font-size:1.2rem;margin:6px}#ky button{position:relative;width:auto;margin-top:20px;padding:8px 24px}
 #ky i{position:absolute;font-style:normal;font-size:30px;pointer-events:none;animation:gpop 2s infinite both}@keyframes gpop{0%{transform:scale(0);opacity:0}40%{opacity:1}100%{transform:scale(1.8) translateY(-40px);opacity:0}}
 .quake{animation:sh .18s infinite}
+#smoke{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
@@ -366,7 +367,7 @@ if(k.rare){[523,659,784,1047].forEach((n,i)=>tone(n,1,'square',.12,i*.1));party(
 o.el.remove();return false}
 if(o.x<-90||o.x>innerWidth+30){o.el.remove();return false}return true});return extra}
 const help=document.createElement('button');help.id='help';help.textContent='？';help.setAttribute('aria-label','玩法說明');document.body.append(help);
-help.onclick=()=>{const o=document.createElement('div');o.id='lot';o.className='guide';o.innerHTML='<div><b>玩法說明</b><p>① 默唸問題，按住筊杯或按鈕。<br>② 快速甩動蓄「靈力」，越高飛得越猛。<br>③ 鬆手擲出，撞牆、燈籠、魚群賺功德。<br>④ 聖杯功德×3，立杯×10。連三聖杯有大獎。<br>⑤ 按久一點、甩快一點，靈力分三階。鬆手前朝「天門」甩去可得加分。<br>⑥ 蓄到三階又命中天門，功德再×2，進入「聖人止境」。單局破 300 萬也會觸發。<br>⑦ 每擲一局累積功德池（聖杯、命中天門加更多）。集滿按「釋放天地同賀」，下一擲是神通局：功德×5、金雨金龍、穿過大天門再加分。落定後開天賜：小賜×1.2（70%）、中賜×1.5（25%）、大賜×2（5%）。大招不影響聖笑陰杯機率，聖人止境只看扣掉大招加成後的功德。</p><p>'+KINDS.map(k=>`${k.e} ${k.n} +${k.p} ${k.msg||''}`).join('<br>')+'</p><p>🧨 碰到鞭炮會連環引爆。<br>🐯 虎爺叼杯時，連點牠 5 下有大獎。<br>🏓 杯快落地時按 ← → 或點畫面左右邊，把它打回去。</p><p>⚙ 左上角可切換基礎／狂熱模式。狂熱模式的功德會累積成修為，一路修到飛升仙人。</p><p>連續撞擊最高×10。分數僅供娛樂，不影響杯象。</p><button>知道了</button></div>';document.body.append(o);o.querySelector('button').onclick=()=>o.remove()};
+help.onclick=()=>{const o=document.createElement('div');o.id='lot';o.className='guide';o.innerHTML='<div><b>玩法說明</b><p>① 默唸問題，按住筊杯或按鈕。<br>② 快速甩動蓄「靈力」，越高飛得越猛。<br>③ 鬆手擲出，撞牆、燈籠、魚群賺功德。<br>④ 聖杯功德×3，立杯×10。連三聖杯有大獎。<br>⑤ 按久一點、甩快一點，靈力分三階。鬆手前朝「天門」甩去可得加分。<br>⑥ 蓄到三階又命中天門，功德再×2，進入「聖人止境」。單局破 300 萬也會觸發。<br>⑦ 每擲一局累積功德池（聖杯、命中天門加更多）。集滿按「釋放天地同賀」，下一擲是神通局：功德×5、金雨金龍、穿過大天門再加分。落定後開天賜：小賜×1.2（70%）、中賜×1.5（25%）、大賜×2（5%）。大招不影響聖笑陰杯機率，聖人止境只看扣掉大招加成後的功德。<br>🪔 兩側香爐長燃：蓄力時香煙升得更急，神通局化為金煙。</p><p>'+KINDS.map(k=>`${k.e} ${k.n} +${k.p} ${k.msg||''}`).join('<br>')+'</p><p>🧨 碰到鞭炮會連環引爆。<br>🐯 虎爺叼杯時，連點牠 5 下有大獎。<br>🏓 杯快落地時按 ← → 或點畫面左右邊，把它打回去。</p><p>⚙ 左上角可切換基礎／狂熱模式。狂熱模式的功德會累積成修為，一路修到飛升仙人。</p><p>連續撞擊最高×10。分數僅供娛樂，不影響杯象。</p><button>知道了</button></div>';document.body.append(o);o.querySelector('button').onclick=()=>o.remove()};
 const pads=['l','r'].map(s=>{const e=document.createElement('div');e.className='pad '+s;document.body.append(e);return{e,left:0}});
 let crackers=[],tiger=null,tigerAt=0;
 function flip(i){if(!busy)return;const p=pads[i];p.left=14;p.e.classList.add('up');clack(250,.3)}
@@ -466,6 +467,28 @@ for(let j=0;j<[14,26,50][k];j++){const e=document.createElement('i');e.textConte
 document.body.append(o);for(let j=0;j<=k*2+2;j++){tone(262*(1+j*.25),1.6,'triangle',.18,j*.18);crack(j*.18,.4+k*.2)}vib([100,80,100+k*300]);if(k)party();
 const born=Date.now();o.querySelector('button').onclick=()=>{if(Date.now()-born>1500)o.remove()}}
 gcUI();addEventListener('click',()=>gcEl.style.display=cfg.mode=='basic'?'none':'');
+// ===== 香爐與裊裊香煙 =====
+(()=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.id='smoke';document.body.append(c);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sticks=[0,1].flatMap(side=>[-11,0,11].map((dx,i)=>({side,dx,h:i==1?58:48,ph:Math.random()*9,pts:[]})));
+let t=0,last=0;
+function smokeFrame(now){if(!calm)requestAnimationFrame(smokeFrame);if(now-last<32)return;last=now;t++;
+const W=innerWidth,H=innerHeight;if(c.width!=W||c.height!=H){c.width=W;c.height=H}x.clearRect(0,0,W,H);
+const hold=!!start,gold=document.body.classList.contains('god'),rgb=gold?'255,214,110':'232,226,218',base=H-30;
+const bx=side=>side?W-46:46;
+for(const s of sticks){const sx=bx(s.side)+s.dx,sy=base-s.h;
+s.pts.unshift({x:sx,y:sy,a:0});if(s.pts.length>(calm?1:110))s.pts.pop();
+for(const p of s.pts){p.a++;p.y-=hold?3.4:2.3;p.x+=Math.sin(p.a/13-t/21+s.ph)*(.25+p.a*.012)+(s.side?-.12:.12)*(hold?4:1)}
+x.lineCap='round';for(let k=3;k<s.pts.length;k+=3){const a=s.pts[k-3],b=s.pts[k],f=1-k/110;
+x.strokeStyle=`rgba(${rgb},${f*(hold||gold?.4:.26)})`;x.lineWidth=1.5+k*.16;x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}
+x.strokeStyle='#8a4b2a';x.lineWidth=2.5;x.beginPath();x.moveTo(sx,base);x.lineTo(sx,sy);x.stroke();
+x.fillStyle='#ff6a2a';x.shadowColor='#ff8a2a';x.shadowBlur=8+Math.sin(t/7+s.ph)*5;x.beginPath();x.arc(sx,sy,2.6,0,7);x.fill();x.shadowBlur=0}
+for(const side of[0,1]){const m=bx(side);x.fillStyle='#b8862f';x.strokeStyle='#ffe08a';x.lineWidth=2;
+x.beginPath();x.moveTo(m-30,base-4);x.quadraticCurveTo(m,base+38,m+30,base-4);x.closePath();x.fill();x.stroke();
+x.fillRect(m-34,base-8,68,7);x.strokeRect(m-34,base-8,68,7);x.fillRect(m-20,base+14,6,12);x.fillRect(m+14,base+14,6,12);
+x.fillStyle='#7a1a10';x.font='bold 13px serif';x.textAlign='center';x.fillText(side?'平安':'福壽',m,base+12)}}
+// 靜態模式沒有動畫，只畫香爐和香
+if(calm){smokeFrame(100);addEventListener('resize',()=>{last=0;smokeFrame(100)})}else requestAnimationFrame(smokeFrame)})();
 </script>
 </body>
 </html>
