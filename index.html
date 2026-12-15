@@ -101,6 +101,7 @@ body.hudon h1,body.hudon #realm{opacity:.08;transition:opacity .2s}#realm{cursor
 #zj .cut{position:absolute;left:-10%;width:120%;top:50%;height:2px;background:#fff;box-shadow:0 0 20px 4px #bfe6ff;transform-origin:left;animation:cut 2.4s ease-in both}
 #zj .ring{position:absolute;width:60vmin;height:60vmin;border:2px solid #ffd86b;border-radius:50%;opacity:0;animation:ring 4s 2s ease-out forwards}
 #zj .cut.two{animation-delay:9s;top:42%}#zj .ring.late{animation-delay:10.4s}
+#zj small{cursor:pointer;border:1px solid #ffd86b88;border-radius:20px;padding:10px 24px}
 @keyframes zin{from{opacity:0}to{opacity:1}}@keyframes cut{0%,40%{transform:rotate(-8deg) scaleX(0)}55%{transform:rotate(-8deg) scaleX(1);opacity:1}100%{transform:rotate(-8deg) scaleX(1);opacity:0}}
 @keyframes ring{0%{transform:scale(.1);opacity:1}100%{transform:scale(3);opacity:.1}}
 </style>
@@ -282,10 +283,10 @@ const ZJ = [
 let zjLast=-1;
 function zhijing(){ST.zj=(ST.zj||0)+1;store.set('zb-st',ST);ach();
 let k;do k=Math.random()*ZJ.length|0;while(k==zjLast);zjLast=k;const[head,...lines]=ZJ[k],o=document.createElement('div');o.id='zj';
-o.innerHTML='<i class="cut"></i><i class="cut two"></i><i class="ring"></i><i class="ring late"></i><em>'+head+'</em><h2>'+[...'聖人止境'].map((ch,i)=>`<span style="animation-delay:${2.2+i*.55}s">${ch}</span>`).join('')+'</h2>'+lines.map((t,i)=>`<p style="animation-delay:${5+i*1.8}s">${t}</p>`).join('')+`<b>第 ${ST.zj} 次登臨・本局功德 ${score.toLocaleString()}</b><small>點一下返回人間</small>`;
+o.innerHTML='<i class="cut"></i><i class="cut two"></i><i class="ring"></i><i class="ring late"></i><em>'+head+'</em><h2>'+[...'聖人止境'].map((ch,i)=>`<span style="animation-delay:${2.2+i*.55}s">${ch}</span>`).join('')+'</h2>'+lines.map((t,i)=>`<p style="animation-delay:${5+i*1.8}s">${t}</p>`).join('')+`<b>第 ${ST.zj} 次登臨・本局功德 ${score.toLocaleString()}</b><small>返回人間</small>`;
 document.body.append(o);tone(1568,2.5,'sine',.12,.1);tone(65,4,'sine',.5,2.2);[196,294,392,587].forEach(f=>tone(f,4,'triangle',.12,2.2));
 [659,784,988].forEach((f,i)=>tone(f,2,'sine',.15,5+i*1.8));[131,262,523,1047].forEach(f=>tone(f,3.5,'triangle',.14,10.4));vib([30,2100,200]);
-const born=Date.now(),close=()=>{o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>o.remove(),800)};o.onclick=()=>{if(Date.now()-born>2500)close()};setTimeout(close,15000)}
+const born=Date.now(),close=()=>{o.style.transition='opacity .8s';o.style.opacity=0;setTimeout(()=>o.remove(),800)};o.querySelector('small').onclick=()=>{if(Date.now()-born>3000)close()}}
 function press(e){if(busy||start||$('#zj'))return;lockQ(true);start=performance.now();ptr=e?{x:e.clientX,y:e.clientY}:null;document.body.classList.add('holding');
 body=cups.map((c,i)=>{c.style.transform='';const q=c.getBoundingClientRect(),w=q.width,h=q.height;return{w,h,cx:q.left+w/2,cy:q.top+h/2,l:-q.left,r:innerWidth-q.right,t:-q.top,b:innerHeight-q.bottom,x:0,y:0,vx:0,vy:0}});
 btn.firstChild.textContent='握緊了！移動祈禱，鬆手擲出';$('#result').innerHTML='<p>香煙裊裊，神明正在聽……</p>';clack(500,.1);energy=frame=0;prevP=null;cv.width=innerWidth;cv.height=innerHeight;hud.classList.remove('final');hudShow(1);qiStart();charge()}
