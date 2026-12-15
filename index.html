@@ -119,7 +119,7 @@ body.hudon #gc{opacity:.08}body.god #hud{font-size:3.6rem;text-shadow:0 0 24px #
 #ky h2{font-size:3rem;margin:8px;text-shadow:0 0 26px #ff9d00}#ky p{font-size:1.2rem;margin:6px}#ky button{position:relative;width:auto;margin-top:20px;padding:8px 24px}
 #ky i{position:absolute;font-style:normal;font-size:30px;pointer-events:none;animation:gpop 2s infinite both}@keyframes gpop{0%{transform:scale(0);opacity:0}40%{opacity:1}100%{transform:scale(1.8) translateY(-40px);opacity:0}}
 .quake{animation:sh .18s infinite}
-#smoke{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#smoke{position:fixed;left:0;bottom:env(safe-area-inset-bottom,0px);width:100%;height:480px;pointer-events:none;z-index:5}
 </style>
 </head>
 <body>
@@ -502,7 +502,7 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sticks=[0,1].flatMap(side=>[-11,0,11].map((dx,i)=>({side,dx,h:i==1?58:48,ph:Math.random()*9,pts:[]})));
 let t=0,last=0;
 function smokeFrame(now){if(!calm)requestAnimationFrame(smokeFrame);if(now-last<32)return;last=now;t++;
-const W=innerWidth,H=innerHeight;if(c.width!=W||c.height!=H){c.width=W;c.height=H}x.clearRect(0,0,W,H);
+const W=c.clientWidth||innerWidth,H=480;if(c.width!=W||c.height!=H){c.width=W;c.height=H}x.clearRect(0,0,W,H);
 const hold=!!start,gold=document.body.classList.contains('god'),rgb=gold?'255,214,110':'232,226,218',base=H-30;
 const bx=side=>side?W-46:46;
 for(const s of sticks){const ox=bx(s.side),sx=ox+s.dx,sy=base-s.h;
