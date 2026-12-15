@@ -179,7 +179,7 @@ realmUI();
 const newST=()=>({n:0,sheng:0,xiao:0,yin:0,li:0,maxStreak:0,jack:0,tiger:0,trib:0,maxScore:0,fish:{},lots:[]});
 let ST=Object.assign(newST(),store.get('zb-st',{})),ACHD=store.get('zb-ach',{}),HIST=store.get('zb-hist',[]);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ACH=[['first','初次問神','完成第一次擲杯',()=>ST.n>=1],['n50','虔誠信眾','累計擲杯 50 次',()=>ST.n>=50],['s3','三聖杯','連得三次聖杯',()=>ST.jack>=1],['li','立杯奇蹟','擲出立杯',()=>ST.li>=1],['yin','陰杯三昧','累計陰杯 10 次',()=>ST.yin>=10],
+const ACH=[['first','初次問神','完成第一次擲杯',()=>ST.n>=1],['n50','虔誠信眾','累計擲杯 50 次',()=>ST.n>=50],['s3','三聖杯','連得三次聖杯',()=>ST.jack>=1],['g9','九聖桂林仔','連續九個聖杯',()=>(ST.maxRun||0)>=9],['li','立杯奇蹟','擲出立杯',()=>ST.li>=1],['yin','陰杯三昧','累計陰杯 10 次',()=>ST.yin>=10],
 ['m1','百萬功德','單局功德破 100 萬',()=>ST.maxScore>=1e6],['fish','漁翁得利','捕獲全部 6 種生物',()=>Object.keys(ST.fish).length>=6],['dragon','金龍賜福','捕獲金龍',()=>ST.fish['🐉']],['tiger','虎爺賞賜','讓虎爺鬆口',()=>ST.tiger>=1],
 ['zj','聖人止境','觸發一次聖人止境',()=>ST.zj>=1],['trib','渡劫成功','通過一次天劫',()=>ST.trib>=1],['jindan','結成金丹','修為達金丹期',()=>lv(xp)>=2],['fly','飛升成仙','成為飛升仙人',()=>lv(xp)>=5],['l10','籤詩收藏家','收集 10 首不同籤詩',()=>ST.lots.length>=10],['l30','籤詩全收集','收集全部籤詩',()=>ST.lots.length>=LOTS.length]];
 function ach(sc){if(sc>ST.maxScore)ST.maxScore=sc;let k=0;ACH.forEach(([id,n,d,f])=>{if(!ACHD[id]&&f()){ACHD[id]=Date.now();const t=document.createElement('div');t.className='toast';t.textContent='🏆 成就解鎖：'+n;t.style.top='calc(env(safe-area-inset-top,0px) + '+(60+k++*54)+'px)';document.body.append(t);setTimeout(()=>t.remove(),3200)}});store.set('zb-ach',ACHD);store.set('zb-st',ST)}
@@ -427,7 +427,7 @@ xiao:['笑杯','兩面平朝上',['神明笑而不語，是不是問得不夠清
 yin:['陰杯','兩面凸朝上',['神明搖頭：先緩一緩。','不太妥，再想想別的路。','現在不宜，喝杯茶冷靜一下。']],
 li:['立杯！','百年難得一見',['筊杯站起來了！神明有話要親自跟你說。']]};
 function finish(stand,flat){const k=stand?'li':flat[0]!=flat[1]?'sheng':flat[0]?'xiao':'yin';const[n,desc,msg]=R[k];
-streak=k=='sheng'?streak+1:0;ST.n++;ST[k]++;ST.maxStreak=Math.max(ST.maxStreak,streak);if(streak>=3)ST.jack++;ach();let extra=streak&&streak<3?`連續 ${streak} 個聖杯`:'';
+streak=k=='sheng'?streak+1:0;ST.n++;ST[k]++;ST.maxStreak=Math.max(ST.maxStreak,streak);ST.run=k=='sheng'?(ST.run||0)+1:0;ST.maxRun=Math.max(ST.maxRun||0,ST.run);if(streak>=3)ST.jack++;ach();let extra=streak&&streak<3?`連續 ${streak} 個聖杯`:'';
 if(streak>=3){extra='連得三聖杯，大吉！神明正式應允';streak=0;if(cfg.mode!='basic')setTimeout(jackpot,200)}if(k=='li'&&cfg.mode!='basic')party();
 $('#result').innerHTML=`<b>${n}</b><p>${pick(msg)}</p><p>${desc}　${extra}</p>`;
 [660,k=='sheng'?990:k=='yin'?330:780].forEach((f,i)=>setTimeout(()=>clack(f,.25),i*140));
